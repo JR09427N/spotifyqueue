@@ -3,50 +3,27 @@ import { Song, spotify_data } from '../data/data_layout';
 import { QueuedSong } from '../components/QueuedSong';
 import { SearchModal } from '../components/SearchModal';
 import { useEffect, useState } from 'react';
-import { SpotifyApi, UserProfile, Track } from '@spotify/web-api-ts-sdk';
-import { CLIENT_ID, REDIRECT_URI, SCOPES } from '../functions/login';
+import { searchSongs, SimpleSong } from '../functions/spotify';
+import { useDebounce } from '../functions/debounce';
 
 const Home: React.FC = () => {
-  const [sdk, setSdk] = useState<SpotifyApi | null>(null);
-  const [profile, setProfile] = useState<UserProfile | null>(null);
-  const [topTracks, setTopTracks] = useState<Track[]>([]);
-
-  const handleLogin = async () => {
-    // Triggers the PKCE OAuth redirect and returns an authenticated SDK instance
-    const spotify = SpotifyApi.withUserAuthorization(CLIENT_ID, REDIRECT_URI, SCOPES);
-    setSdk(spotify);
-  };
+  const [query, setQuery] = useState<string>('');
+  const debouncedQuery = useDebounce(query, 400);
+  const [result, setResult] = useState<SimpleSong[]>([]);
 
   useEffect(() => {
-    // Automatically complete login if returning from Spotify's redirect URL
-    const urlParams = new URLSearchParams(window.location.search);
-    if (urlParams.has('code') && !sdk) {
-      handleLogin();
+    // Skip searching on empty input
+    if (!debouncedQuery.trim()) return;
+
+    async function getSongs() {
+      console.log('Searching for:', debouncedQuery);
+      const result = await searchSongs(debouncedQuery);
+      console.log('result:', result);
+      setResult(result);
     }
-  }, [sdk]);
 
-  useEffect(() => {
-    if (!sdk) return;
-
-    const fetchSpotifyData = async () => {
-      try {
-        const userProfile = await sdk.currentUser.profile();
-        setProfile(userProfile);
-
-        const tracks = await sdk.currentUser.topItems('tracks', 'short_term', 5);
-        console.log('tracks:', tracks);
-        setTopTracks(tracks.items);
-      } catch (error) {
-        console.error('Spotify API Error:', error);
-      }
-    };
-
-    fetchSpotifyData();
-  }, [sdk]);
-
-  if (!profile) {
-    return <button onClick={handleLogin}>Connect to Spotify</button>;
-  }
+    getSongs();
+  }, [debouncedQuery]);
 
   return (
     <IonPage>
@@ -69,7 +46,7 @@ const Home: React.FC = () => {
           </div>
         </div>
 
-        <SearchModal songs={spotify_data} />
+        <SearchModal songs={result} setQuery={setQuery} query={query} />
       </IonContent>
     </IonPage>
   );

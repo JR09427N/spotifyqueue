@@ -35,7 +35,15 @@ export function SearchModal(props: any) {
               >
                 <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: '10px' }}>
                   <img src={queue} style={{ opacity: 0.81 }} />
-                  <input type="text" placeholder="Search your favorite song..." className="search-input" />
+                  <input
+                    value={props.query}
+                    type="text"
+                    placeholder="Search your favorite song..."
+                    className="search-input"
+                    onChange={(e) => {
+                      props.setQuery(e.target.value);
+                    }}
+                  />
                 </div>
                 <button
                   style={{
@@ -46,6 +54,9 @@ export function SearchModal(props: any) {
                     height: '20px',
                     borderRadius: '100px',
                     backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                  }}
+                  onClick={() => {
+                    props.setQuery('');
                   }}
                 >
                   <img src={close} />
@@ -63,6 +74,9 @@ export function SearchModal(props: any) {
                   backgroundColor: 'rgba(255, 255, 255, 0.1)',
                   fontSize: '14px',
                   fontWeight: 'ver(--medium-weight)',
+                }}
+                onClick={() => {
+                  props.setQuery('');
                 }}
               >
                 Clear
