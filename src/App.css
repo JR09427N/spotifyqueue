@@ -1,0 +1,24 @@
+ion-modal.search-modal {
+  align-items: last baseline;
+  --border-radius: 30px 30px 0 0;
+}
+
+ion-modal.search-modal::part(content) {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+  border-radius: 30px 30px 0 0;
+  backdrop-filter: blur(9px);
+}
+
+ion-modal.search-modal ion-content {
+  --background: rgba(32, 32, 32, 0.8) !important;
+}
+
+.search-input::placeholder,
+.search-input {
+  font-size: 14px;
+  font-weight: var(--medium-weight);
+}
+
+.search-input::placeholder {
+  opacity: 0.6;
+}
